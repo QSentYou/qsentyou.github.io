@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Living Word</title>
+<script>
+(function (root) {
+'use strict';
+var A = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+var BOOKS = 'Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1John 2John 3John Jude Rev'.split(' ');
+var CHAPTERS = '50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22'.split(',').map(Number);
+var FEELINGS = 'need-peace restless conflict-with-others need-strength weak sick hopeless discouraged waiting-on-god grieving-loved-one heartbroken sad afraid afraid-of-death need-courage anxious worried-about-money panicking overwhelmed angry bitter wanting-revenge lonely rejected forgotten thankful joyful guilty ashamed need-to-forgive unloved loving-difficult-person wanting-to-love doubting-god need-faith confused weary cant-sleep wanting-to-give-up tempted lust addiction envious'.split(' ');
+var THEMES = 'classic grace-rose radiant-crimson campfire stable heavens still-waters'.split(' ');
+var BGS = [];
+'peace strength hope grief-comfort fear-courage anxiety anger loneliness joy-gratitude guilt-forgiveness love doubt-faith weariness-rest temptation'.split(' ').forEach(function (m) {
+for (var i = 1; i <= 4; i++) BGS.push(m + '-0' + i);
+});
+BGS = BGS.concat(THEMES);
+function decode(code) {
+try {
+if (typeof code !== 'string' || code.length < 2 || code.length > 128 || !/^1[0-9A-Za-z]+$/.test(code)) return null;
+if (code.length > 2 && code.charAt(1) === '0') return null;
+var n = 0n;
+for (var j = 1; j < code.length; j++) n = n * 62n + BigInt(A.indexOf(code.charAt(j)));
+function get(radix) { var r = BigInt(radix), v = Number(n % r); n = n / r; return v; }
+var count = get(4);
+count = count < 3 ? count + 1 : 4 + get(9);
+var flags = get(4), feeling = '', bg = '';
+if (flags & 1) { feeling = FEELINGS[get(64)]; if (!feeling) return null; }
+if (flags & 2) { bg = BGS[get(128)]; if (!bg) return null; }
+var refs = [], passages = [], prev = null;
+for (var i = 0; i < count; i++) {
+var b, c, v, e;
+b = get(i ? 67 : 66);
+if (b === 66) { b = prev[0]; c = prev[1]; }
+else c = get(CHAPTERS[b]) + 1;
+var x = get(42);
+if (x < 40) v = e = x + 1;
+else if (x === 40) v = e = get(136) + 41;
+else { v = get(175) + 1; e = v + 1 + get(176 - v); }
+refs.push(BOOKS[b] + '.' + c + '.' + v + (e > v ? '-' + e : ''));
+passages.push({ book: b, bookId: BOOKS[b], chapter: c, verse: v, endVerse: e });
+prev = [b, c];
+}
+if (n !== 0n) return null;
+return { version: 1, refs: refs, passages: passages, feeling: feeling, bg: bg };
+} catch (err) { return null; }
+}
+function query(d) {
+return '?r=' + d.refs.join(',') + (d.feeling ? '&f=' + encodeURIComponent(d.feeling) : '') + (d.bg ? '&bg=' + encodeURIComponent(d.bg) : '');
+}
+function rootTarget(path, search) {
+var m = /^\/v\/([^/]+)\/?$/.exec(path || '');
+var code = m ? m[1] : '';
+if (path === '/v' || path === '/v/' || path === '/v/index.html') code = new URLSearchParams(search || '').get('c') || '';
+var d = decode(code);
+return 'https://qsentyou.github.io/living-word/' + (d ? 'v/' + query(d) : '');
+}
+var p=location.pathname;if(false||p==='/v'||p.indexOf('/v/')===0){location.replace(rootTarget(p,location.search));}
+})(window);
+</script></head>
+<body style="background:#0a0c12;color:#eee;font-family:Georgia,serif;text-align:center;padding-top:20vh"><p>Page not found.</p><a style="color:inherit" href="https://qsentyou.github.io/living-word/">Open Living Word</a></body></html>
